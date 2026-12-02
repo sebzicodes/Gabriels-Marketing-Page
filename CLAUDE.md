@@ -37,3 +37,27 @@ When making changes, weigh every decision against the three priorities below, in
 - Only use Claude in Chrome automatically (without asking first) to visit or interact with a repository/site that I am actively working on or own — e.g. previewing this site itself, or a localhost/staging URL for it.
 - For any other website — anything belonging to someone else, including reference sites, competitor sites, or pages I merely link to — do not open or read it via Claude in Chrome unless I explicitly approve it first.
 - When asking for that approval, state the explicit reason the visit is needed (what you're checking or looking for), not just the URL.
+
+## Before/after screenshots
+
+For every change that affects the page, take screenshots **before** editing and **after** the change is done, then give the user the file paths. Skip this only for changes that can't change how the page looks (e.g. comments or docs only).
+
+- Capture both widths: phone (375×812) and desktop (1440×900), at 2x scale. This covers the mobile-first priority above.
+- Save them to `.screenshots/` in the repo root (gitignored, so they are never committed). Name them `YYYY-MM-DD_<short-change-name>_<before|after>_<mobile|desktop>.png`.
+- Use the installed Google Chrome in headless mode (Playwright is not installed here):
+
+  ```sh
+  # run from the repo root; $1 = name prefix, e.g. 2026-12-01_nav-spacing_before
+  CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  OPTS="--headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --virtual-time-budget=3000 --user-data-dir=$TMPDIR/chrome-shot"
+  # desktop
+  "$CH" $OPTS --window-size=1440,900 --screenshot=".screenshots/$1_desktop.png" "file://$PWD/index.html"
+  # mobile: render inside a centered 375px iframe, then crop the center 750px (2x)
+  printf '<html><body style="margin:0"><iframe src="file://%s/index.html" style="border:0;width:375px;height:812px;display:block;margin:0 auto"></iframe></body></html>' "$PWD" > "$TMPDIR/mobile-frame.html"
+  "$CH" $OPTS --allow-file-access-from-files --window-size=600,812 --screenshot=".screenshots/$1_mobile.png" "file://$TMPDIR/mobile-frame.html"
+  sips --cropToHeightWidth 1624 750 ".screenshots/$1_mobile.png"
+  ```
+
+  Don't take the mobile shot with `--window-size=375,…`: headless Chrome won't lay out narrower than ~500px, so it silently captures the left 375px of a ~500px layout. The mobile shot should show the hamburger menu; if it shows the desktop nav or a cut-off headline, the capture is wrong.
+- To take a "before" after already editing, `git stash`, shoot, then `git stash pop`.
+- Look at the after shots yourself before saying the change is done, and point out anything that looks wrong (overflow, cut-off text, overlap).
