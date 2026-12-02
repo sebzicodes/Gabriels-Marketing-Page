@@ -509,6 +509,97 @@ a {
   margin-bottom: 0;
 }
 
+/* About Me accordions — mobile-first, native <details> for keyboard/AT support */
+.about-intro {
+  font-size: 1.1rem;
+}
+
+.about-accordions {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.about-item {
+  border: 2px solid rgba(126, 200, 227, 0.45);
+  border-radius: 8px;
+  background: rgba(4, 12, 26, 0.35);
+  transition: border-color var(--transition);
+}
+
+.about-item[open] {
+  border-color: var(--color-accent);
+}
+
+.about-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-light);
+  cursor: pointer;
+  list-style: none;
+  border-radius: 6px;
+}
+
+.about-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.about-item summary::after {
+  content: "+";
+  flex-shrink: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-accent);
+  transition: transform var(--transition);
+}
+
+.about-item[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.about-item summary:hover {
+  color: var(--color-accent);
+}
+
+.about-item summary:focus-visible {
+  outline: 3px solid var(--color-text-light);
+  outline-offset: 3px;
+}
+
+.about-panel {
+  padding: 0 1rem 1rem;
+  line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-item,
+  .about-item summary::after {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .about-intro {
+    font-size: 1.2rem;
+  }
+
+  .about-item summary {
+    padding: 1rem 1.5rem;
+    font-size: 1.1rem;
+  }
+
+  .about-panel {
+    padding: 0 1.5rem 1.25rem;
+  }
+}
+
 #resume-section {
   background-color: #040c1a;
   border-top: 3px solid #000;
