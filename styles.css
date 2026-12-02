@@ -644,7 +644,9 @@ a {
 .endeavor-btn {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  text-align: left;
   min-height: 4.5rem;
   padding: 1rem 1.25rem;
   background: var(--color-dark-red);
@@ -679,6 +681,86 @@ a {
   }
 }
 
+/* Animated symbols — icon sits beside the label on phones, above it from 768px */
+.endeavor-icon {
+  flex-shrink: 0;
+  width: 2.25rem;
+  text-align: center;
+  font-size: 1.6rem;
+  color: var(--color-accent);
+  transition: color var(--transition);
+}
+
+.endeavor-btn:hover .endeavor-icon {
+  color: inherit;
+}
+
+/* Motion only for users who haven't asked to reduce it; transform-only for cheap compositing */
+@media (prefers-reduced-motion: no-preference) {
+  .endeavor-btn--fitness .endeavor-icon {
+    animation: endeavor-lift 2.4s ease-in-out infinite;
+  }
+
+  .endeavor-btn--cocktails .endeavor-icon {
+    transform-origin: 50% 90%;
+    animation: endeavor-shake 2.8s ease-in-out infinite;
+  }
+
+  .endeavor-btn--software .endeavor-icon {
+    animation: endeavor-type 2s steps(2, jump-none) infinite;
+  }
+
+  .endeavor-btn:hover .endeavor-icon,
+  .endeavor-btn:focus-visible .endeavor-icon {
+    animation-duration: 1.2s;
+  }
+}
+
+/* Dumbbell: pressed overhead, held, lowered */
+@keyframes endeavor-lift {
+  0%,
+  100% {
+    transform: translateY(4px) rotate(0deg);
+  }
+  35%,
+  55% {
+    transform: translateY(-6px) rotate(-8deg);
+  }
+}
+
+/* Martini: a quick shake, then a rest */
+@keyframes endeavor-shake {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10% {
+    transform: rotate(-14deg);
+  }
+  20% {
+    transform: rotate(12deg);
+  }
+  30% {
+    transform: rotate(-9deg);
+  }
+  40% {
+    transform: rotate(5deg);
+  }
+}
+
+/* Code brackets: a blinking-cursor style pulse */
+@keyframes endeavor-type {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0.55;
+  }
+}
+
 @media (min-width: 768px) {
   .endeavor-buttons {
     grid-template-columns: repeat(3, 1fr);
@@ -686,9 +768,18 @@ a {
   }
 
   .endeavor-btn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.1rem;
+    text-align: center;
     aspect-ratio: 3 / 2;
     min-height: 0;
     font-size: clamp(1rem, 1.6vw, 1.3rem);
+  }
+
+  .endeavor-icon {
+    width: auto;
+    font-size: clamp(2rem, 3.4vw, 3rem);
   }
 }
 
